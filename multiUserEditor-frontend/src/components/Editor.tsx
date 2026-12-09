@@ -22,9 +22,8 @@ import type {ClientMessage} from "../types/clientmessage.ts";
 import {getChange, transformIndex} from "../utils/textdiff.ts";
 
 const WS_URL = "ws://localhost:3002";
-const UNDO_GROUP_MS = 800; // typing without a pause counts as one undo step
+const UNDO_GROUP_MS = 800;
 
-// textarea and overlay must use exactly the same text style, otherwise the cursors are misplaced
 const textStyle = {
     fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontSize: "1.05rem",
@@ -95,7 +94,6 @@ const Editor = () => {
                     const oldText = contentRef.current;
                     const el = inputRef.current;
 
-                    // keep the own cursor at the same place in the text
                     if (el && document.activeElement === el) {
                         pendingSelection.current = {
                             start: transformIndex(oldText, msg.content, el.selectionStart),
@@ -106,7 +104,6 @@ const Editor = () => {
                     contentRef.current = msg.content;
                     setContent(msg.content);
 
-                    // move the cursors of the other users as well, the sender gets the new position
                     setCursors((prev) => {
                         const next: Record<string, Cursor> = {};
                         for (const [id, cursor] of Object.entries(prev)) {
@@ -135,7 +132,6 @@ const Editor = () => {
     }, []);
 
 
-    // sets the cursor after a remote change or undo/redo, after the new text is rendered
     useLayoutEffect(() => {
         const selection = pendingSelection.current;
         const el = inputRef.current;
@@ -250,7 +246,6 @@ const Editor = () => {
             };
         });
 
-    // invisible copy of the text with the colored cursors and selections of the other users
     function renderOverlay() {
         const points = Array.from(new Set([
             0,

@@ -18,7 +18,6 @@ const wss = new WebSocketServer({server});
 
 let nextId = 1;
 
-// the current document lives only in this variable
 let documentContent = "Unser gemeinsames Dokument\n\n";
 
 const clients = new Map<WebSocket, User>();
@@ -29,7 +28,6 @@ function send(socket: WebSocket, message: ServerMessage) {
     }
 }
 
-// sends to everyone, optionally except one socket (the sender)
 function broadcast(message: ServerMessage, except?: WebSocket) {
     clients.forEach((client, socket) => {
         if (socket !== except) {
